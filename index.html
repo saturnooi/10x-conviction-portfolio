@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10x Conviction Portfolio — Deep Dive ทุกตัว</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#242836;--border:#2e3345;
+    --text:#e4e6f0;--text-dim:#8b8fa3;
+    --accent:#6c5ce7;--accent2:#00cec9;--accent3:#fd79a8;--accent4:#fdcb6e;--accent5:#55efc4;
+    --green:#00b894;--red:#e17055;--blue:#74b9ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Noto Sans Thai','Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .container{max-width:1200px;margin:0 auto;padding:24px 20px}
+  .header{text-align:center;padding:40px 0 28px;border-bottom:1px solid var(--border);margin-bottom:32px}
+  .header h1{font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+  .header p{color:var(--text-dim);font-size:14px}
+  .badge{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 14px;font-size:12px;color:var(--accent2);margin-top:10px}
+  .badge-hot{background:rgba(253,121,168,0.15);border-color:var(--accent3);color:var(--accent3);margin-left:6px}
+
+  /* Tab Groups */
+  .tab-group-label{font-size:10px;font-weight:700;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase;padding:6px 12px;background:var(--surface);border-radius:4px;margin-right:4px;white-space:nowrap}
+  .tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:28px;border-bottom:1px solid var(--border);align-items:center}
+  .tabs::-webkit-scrollbar{height:6px}
+  .tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  .tab{padding:8px 13px;border:none;background:transparent;color:var(--text-dim);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:0.02em}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent2);border-bottom-color:var(--accent2)}
+  .tab.highlight{color:#00ff9f}
+  .tab.highlight.active{border-bottom-color:#00ff9f}
+  .tab.support{color:#74b9ff}
+  .tab.support.active{border-bottom-color:#74b9ff}
+  .section{display:none;animation:fadeIn .3s ease}.section.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  h2{font-size:22px;font-weight:700;margin-bottom:16px;color:var(--text)}
+  h3{font-size:16px;font-weight:600;margin:20px 0 10px;color:var(--accent2)}
+  h4{font-size:13px;font-weight:600;margin:14px 0 6px;color:var(--accent4);text-transform:uppercase;letter-spacing:0.05em}
+  p,li{font-size:14px;line-height:1.75;color:var(--text);margin-bottom:6px}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px}
+  .card-accent{border-left:3px solid var(--accent)}
+  .card-warn{border-left:3px solid var(--accent4);background:rgba(253,203,110,0.04)}
+  .card-info{border-left:3px solid var(--accent2);background:rgba(0,206,201,0.04)}
+  .card-hot{border-left:3px solid var(--accent3);background:rgba(253,121,168,0.04)}
+  .card-green{border-left:3px solid var(--green);background:rgba(0,184,148,0.04)}
+  .card-red{border-left:3px solid var(--red);background:rgba(225,112,85,0.04)}
+
+  .table-wrap{overflow-x:auto;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--surface2);color:var(--accent2);font-weight:600;padding:8px 10px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text)}
+  tr:hover td{background:rgba(108,92,231,0.05)}
+
+  /* Stock Header Banner */
+  .stock-banner{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:12px;padding:22px 24px;margin-bottom:20px}
+  .stock-ticker{font-size:36px;font-weight:800;font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+  .stock-name-block .name{font-size:15px;color:var(--text);font-weight:600;margin-bottom:2px}
+  .stock-name-block .sector{font-size:12px;color:var(--text-dim)}
+  .stock-price{text-align:right}
+  .stock-price .p{font-size:26px;font-weight:700;font-family:'Inter',sans-serif;line-height:1}
+  .stock-price .w{font-size:11px;color:var(--text-dim);margin-top:4px}
+  .stock-price .w strong{color:var(--accent2);font-weight:700}
+
+  /* Core Business Box - 3 sentences */
+  .narrative-box{display:flex;flex-direction:column;gap:12px}
+  .narrative-line{padding:12px 16px;border-radius:8px;background:var(--surface2);border-left:3px solid}
+  .narrative-line.n1{border-left-color:#00ff9f}
+  .narrative-line.n2{border-left-color:var(--accent4)}
+  .narrative-line.n3{border-left-color:var(--blue)}
+  .narrative-line .label{font-size:10px;font-weight:700;letter-spacing:0.05em;margin-bottom:4px;text-transform:uppercase}
+  .narrative-line.n1 .label{color:#00ff9f}
+  .narrative-line.n2 .label{color:var(--accent4)}
+  .narrative-line.n3 .label{color:var(--blue)}
+  .narrative-line .txt{font-size:13px;line-height:1.65}
+
+  /* Stats grid */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+  .stat-box .label{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px}
+  .stat-box .value{font-size:18px;font-weight:700;color:var(--text);font-family:'Inter',sans-serif}
+  .stat-box .value.green{color:#00ff9f}
+  .stat-box .value.amber{color:var(--accent4)}
+  .stat-box .value.red{color:var(--red)}
+  .stat-box .value.blue{color:var(--blue)}
+  .stat-box .sub{font-size:10px;color:var(--text-dim);margin-top:2px}
+
+  /* Risk meter */
+  .risk-meter{display:flex;gap:3px;margin:10px 0 6px}
+  .risk-meter > div{height:28px;flex:1;background:var(--surface2);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--text-dim);font-weight:600;letter-spacing:0.05em}
+  .risk-meter > div.a1{background:linear-gradient(90deg,#55efc4,#00b894);color:#0f1117}
+  .risk-meter > div.a2{background:linear-gradient(90deg,#00b894,#00cec9);color:#0f1117}
+  .risk-meter > div.a3{background:linear-gradient(90deg,var(--accent4),#f39c12);color:#0f1117}
+  .risk-meter > div.a4{background:linear-gradient(90deg,var(--accent4),var(--red));color:#fff}
+  .risk-meter > div.a5{background:linear-gradient(90deg,var(--red),#c0392b);color:#fff;box-shadow:0 0 15px rgba(225,112,85,0.4)}
+
+  /* Zones (4 column) */
+  .zone-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+  .zone-grid-3{grid-template-columns:repeat(3,1fr)}
+  .zone-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 14px;border-top-width:3px}
+  .zone-box.zdown{border-top-color:var(--blue)}
+  .zone-box.zup{border-top-color:var(--accent4)}
+  .zone-box.ztp{border-top-color:#00ff9f}
+  .zone-box.zstop{border-top-color:var(--red)}
+  .zone-box h5{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;font-weight:600}
+  .zone-box .price{font-size:18px;font-weight:700;margin-bottom:4px;font-family:'Inter',sans-serif;line-height:1.1}
+  .zone-box.zdown .price{color:var(--blue)}
+  .zone-box.zup .price{color:var(--accent4)}
+  .zone-box.ztp .price{color:#00ff9f}
+  .zone-box.zstop .price{color:var(--red)}
+  .zone-box .desc{font-size:11px;color:var(--text-dim);line-height:1.5}
+  .zone-return{display:inline-block;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;margin-top:6px}
+  .zone-return.up{background:rgba(0,255,159,0.15);color:#00ff9f}
+  .zone-return.down{background:rgba(225,112,85,0.15);color:var(--red)}
+
+  /* Scenarios */
+  .scenarios{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+  .scenario-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;border-top:3px solid}
+  .scenario-card.bull{border-top-color:#00ff9f}
+  .scenario-card.base{border-top-color:var(--accent4)}
+  .scenario-card.bear{border-top-color:var(--red)}
+  .scenario-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--border)}
+  .scenario-title{font-size:15px;font-weight:700}
+  .scenario-card.bull .scenario-title{color:#00ff9f}
+  .scenario-card.base .scenario-title{color:var(--accent4)}
+  .scenario-card.bear .scenario-title{color:var(--red)}
+  .prob-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface2)}
+  .target-label{font-size:9px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px;letter-spacing:0.05em}
+  .target-price{font-size:22px;font-weight:800;font-family:'Inter',sans-serif;line-height:1;margin-bottom:2px}
+  .scenario-card.bull .target-price{color:#00ff9f}
+  .scenario-card.base .target-price{color:var(--accent4)}
+  .scenario-card.bear .target-price{color:var(--red)}
+  .target-pct{font-size:11px;font-weight:600;margin-bottom:8px}
+  .scenario-card ul{padding-left:16px;margin-top:6px;margin-bottom:0}
+  .scenario-card li{font-size:11px;line-height:1.55;color:var(--text-dim);margin-bottom:3px}
+
+  /* Calendar */
+  .cal-item{display:grid;grid-template-columns:130px 1fr 70px;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:6px;margin-bottom:6px;align-items:center}
+  .cal-date{font-size:10px;color:var(--accent2);font-weight:700;letter-spacing:0.05em;text-transform:uppercase}
+  .cal-desc{font-size:12px;line-height:1.5}
+  .cal-desc strong{color:var(--text);font-weight:600}
+  .cal-impact{font-size:9px;font-weight:700;text-align:right;letter-spacing:0.05em}
+
+  /* Tags */
+  .tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;margin-right:3px}
+  .tag-driver{background:rgba(253,121,168,0.15);color:var(--accent3)}
+  .tag-support{background:rgba(116,185,255,0.15);color:var(--blue)}
+  .tag-new{background:rgba(0,255,159,0.2);color:#00ff9f;font-weight:700}
+  .tag-high{background:rgba(225,112,85,0.15);color:var(--red)}
+  .tag-med{background:rgba(253,203,110,0.15);color:var(--accent4)}
+  .tag-low{background:rgba(139,143,163,0.15);color:var(--text-dim)}
+
+  ul{padding-left:18px;margin:6px 0 12px}
+  li{margin-bottom:3px}
+
+  .highlight{color:var(--accent2);font-weight:600}
+  .highlight2{color:var(--accent3);font-weight:600}
+  .highlight3{color:var(--accent4);font-weight:600}
+  .highlight-green{color:#00ff9f;font-weight:600}
+  .highlight-red{color:var(--red);font-weight:600}
+
+  .disclaimer{margin-top:32px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--text-dim);line-height:1.6}
+
+  /* Bar chart */
+  .bar-chart{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+  .bar-row{display:flex;align-items:center;gap:8px}
+  .bar-label{width:120px;font-size:11px;color:var(--text-dim);text-align:right;flex-shrink:0}
+  .bar-track{flex:1;height:20px;background:var(--surface2);border-radius:3px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;font-size:10px;font-weight:600;color:#fff}
+  .bar-val{width:40px;font-size:11px;font-weight:600;text-align:right;flex-shrink:0}
+  .c1{background:linear-gradient(90deg,#6c5ce7,#a29bfe)}
+  .c2{background:linear-gradient(90deg,#00cec9,#81ecec)}
+  .c3{background:linear-gradient(90deg,#fd79a8,#fab1a0)}
+  .c4{background:linear-gradient(90deg,#fdcb6e,#ffeaa7)}
+  .c5{background:linear-gradient(90deg,#55efc4,#00b894)}
+  .c6{background:linear-gradient(90deg,#74b9ff,#0984e3)}
+  .c7{background:linear-gradient(90deg,#e17055,#d63031)}
+  .c10{background:linear-gradient(90deg,#00ff9f,#00b894);box-shadow:0 0 15px rgba(0,255,159,0.3)}
+
+  @media(max-width:768px){
+    .stats-grid{grid-template-columns:repeat(2,1fr)}
+    .zone-grid,.zone-grid-3,.scenarios{grid-template-columns:1fr}
+    .stock-banner{grid-template-columns:1fr;text-align:center}
+    .stock-price{text-align:center}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🎯 10x Conviction Portfolio — Deep Dive</h1>
+    <p>เจาะลึกรายหุ้น 7 ตัว | 36-Month Multi-Bagger Strategy | US Equities Asymmetric Bets</p>
+    <span class="badge">ข้อมูล ณ 22 เมษายน 2026</span>
+    <span class="badge badge-hot">🎯 Target 3-5x Base · 10x Upside</span>
+  </div>
+
+  <div class="tabs">
+    <span class="tab-group-label">📊 OVERVIEW</span>
+    <button class="tab active" data-tab="overview">ภาพรวม</button>
+    <button class="tab" data-tab="strategy">กลยุทธ์</button>
+    <button class="tab" data-tab="allocation">สัดส่วน</button>
+    <span class="tab-group-label">🚀 10× DRIVERS</span>
+    <button class="tab highlight" data-tab="oklo">OKLO</button>
+    <button class="tab highlight" data-tab="glxy">GLXY</button>
+    <button class="tab highlight" data-tab="soun">SOUN</button>
+    <button class="tab highlight" data-tab="ionq">IONQ</button>
+    <button class="tab highlight" data-tab="inod">INOD</button>
+    <span class="tab-group-label">🛡️ SUPPORTERS</span>
+    <button class="tab support" data-tab="nbis">NBIS</button>
+    <button class="tab support" data-tab="iren">IREN</button>
+  </div>
+
+  <!-- ===== OVERVIEW ===== -->
+  <div class="section active" id="overview">
+    <h2>ภาพรวมพอร์ต 10x Conviction</h2>
+    <div class="card card-info">
+      <h3 style="margin-top:0">Executive Summary</h3>
+      <p>พอร์ตนี้คือ <span class="highlight">Quadruple-barreled asymmetric bet</span> ออกแบบสำหรับ 36-month multi-bagger outcome โดยใช้ (1) <span class="highlight-green">5 ตัว 10x Drivers</span> — OKLO/GLXY/SOUN/IONQ/INOD (รวม 78% ของพอร์ต) (2) <span class="highlight">2 ตัว Supporters</span> — NBIS/IREN (22%) ช่วยลด drawdown + ให้ contract-backed revenue visibility</p>
+      <p style="margin-bottom:0">เป้าหมาย <span class="highlight-green">base case +230% (3.3x) ใน 36 เดือน</span> — โอกาส 10x portfolio-wide ~10-15% ผ่าน 4 themes: AI Infrastructure, SMR Nuclear, Crypto, Quantum</p>
+    </div>
+
+    <h3>Quick Stats — Portfolio Level</h3>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="label">Base Target</div>
+        <div class="value green">+230%</div>
+        <div class="sub">3.3x in 36 months</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Driver / Support</div>
+        <div class="value">78/22</div>
+        <div class="sub">% allocation</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Time Horizon</div>
+        <div class="value amber">36 Mo</div>
+        <div class="sub">Secular themes</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Expected Drawdown</div>
+        <div class="value red">-50% to -60%</div>
+        <div class="sub">Must tolerate to hold</div>
+      </div>
+    </div>
+
+    <h3>How to Use This Report</h3>
+    <div class="card card-accent">
+      <p>กดที่ <strong>ticker</strong> ด้านบนเพื่อดู deep-dive ของแต่ละหุ้น แต่ละ tab มีข้อมูลครบ 6 หัวข้อ:</p>
+      <ul>
+        <li><strong>💼 Core Business &amp; Narrative</strong> — สรุปธุรกิจใน 3 ประโยค + Value Chain Position + Structural Moat</li>
+        <li><strong>⚠️ Risk Rating &amp; Profile</strong> — Risk meter 5 ระดับ + key metrics</li>
+        <li><strong>📉📈 Entry Zones</strong> — Downside Entry + Upside Breakout + Risk/Stop Loss</li>
+        <li><strong>🎯 Take Profit Targets</strong> — TP1/TP2/TP3 (Conservative → Base → Bull)</li>
+        <li><strong>📅 Key Catalyst Calendar</strong> — Near/Mid/Long-term events</li>
+        <li><strong>🔮 Scenario Projections</strong> — Bull/Base/Bear 36M + probability</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== STRATEGY ===== -->
+  <div class="section" id="strategy">
+    <h2>กลยุทธ์หลัก — Path to 10x</h2>
+    <div class="card card-accent">
+      <h3 style="margin-top:0">6 กลยุทธ์ของพอร์ต</h3>
+      <ol style="padding-left:20px">
+        <li style="margin-bottom:10px"><strong>Tranched DCA 3 ชั้น:</strong> ทุกตัวแบ่ง 40/35/25% — T1 ที่ Entry Zone ปัจจุบัน, T2 ที่ 200-day SMA, T3 ที่ capitulation</li>
+        <li style="margin-bottom:10px"><strong>Wait for Pullback:</strong> ห้ามไล่ราคาหุ้นที่ RSI&gt;70 — ปัจจุบัน NBIS ($159) &amp; IONQ ($48) ต้องรอ pullback</li>
+        <li style="margin-bottom:10px"><strong>Catalyst-Based Position Sizing:</strong> เพิ่ม 30-50% ก่อน thesis-validating catalyst (OKLO criticality Jul 4, IONQ earnings May 6, SOUN May 7)</li>
+        <li style="margin-bottom:10px"><strong>Support/Resistance Framework:</strong> Buy at HVN (High Volume Node), trail stop below HVN, target above LVN (Low Volume Node = air gaps)</li>
+        <li style="margin-bottom:10px"><strong>36-Month Schedule:</strong> เดือน 1-6 (30%) Build → 7-18 (45%) Accumulate → 19-30 (20%) Defend → 31-36 (5%) Harvest</li>
+        <li><strong>Kill Switch Rules:</strong> Hyperscaler capex cut &gt;20% / Fed rate &gt;5.5% / BTC &lt;$40K sustained / Portfolio DD &gt;55% → reduce 30%</li>
+      </ol>
+    </div>
+
+    <h3>Systemic Failure Modes</h3>
+    <div class="card card-warn">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Tail Risks ที่ทำลายพอร์ตทั้งก้อน:</strong></p>
+      <ul style="margin-top:8px">
+        <li><strong>AI capex collapse + Quantum winter พร้อมกัน</strong> → 4 drivers hit bear case simultaneously → portfolio -60 ถึง -70%</li>
+        <li><strong>Rate spike + credit crunch</strong> → NBIS/IREN/OKLO/IONQ capital-intensive = dilution wave</li>
+        <li><strong>Crypto winter</strong> → GLXY/IREN crash + spillover sentiment</li>
+        <li><strong>Regulatory black swan</strong> → quantum export, nuclear incident, crypto enforcement</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== ALLOCATION ===== -->
+  <div class="section" id="allocation">
+    <h2>สัดส่วนพอร์ต 10x Conviction</h2>
+    <div class="card card-info">
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">OKLO</span><div class="bar-track"><div class="bar-fill c3" style="width:100%">20%</div></div><span class="bar-val" style="color:#fd79a8">20%</span></div>
+        <div class="bar-row"><span class="bar-label">GLXY</span><div class="bar-track"><div class="bar-fill c7" style="width:90%">18%</div></div><span class="bar-val" style="color:#e17055">18%</span></div>
+        <div class="bar-row"><span class="bar-label">SOUN</span><div class="bar-track"><div class="bar-fill c4" style="width:75%">15%</div></div><span class="bar-val" style="color:#fdcb6e">15%</span></div>
+        <div class="bar-row"><span class="bar-label">IONQ</span><div class="bar-track"><div class="bar-fill c1" style="width:65%">13%</div></div><span class="bar-val" style="color:#a29bfe">13%</span></div>
+        <div class="bar-row"><span class="bar-label">INOD</span><div class="bar-track"><div class="bar-fill c5" style="width:60%">12%</div></div><span class="bar-val" style="color:#55efc4">12%</span></div>
+        <div class="bar-row"><span class="bar-label">NBIS 🛡️</span><div class="bar-track"><div class="bar-fill c6" style="width:60%">12%</div></div><span class="bar-val" style="color:#74b9ff">12%</span></div>
+        <div class="bar-row"><span class="bar-label">IREN 🛡️</span><div class="bar-track"><div class="bar-fill c2" style="width:50%">10%</div></div><span class="bar-val" style="color:#81ecec">10%</span></div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>Ticker</th><th>Theme</th><th>Role</th><th>Weight</th><th>Price</th><th>Mkt Cap</th><th>Target (Base)</th></tr>
+        <tr><td>1</td><td><strong>OKLO</strong></td><td>SMR Nuclear</td><td><span class="tag tag-driver">10× Driver</span></td><td><strong>20%</strong></td><td>$64.55</td><td>$10.87B</td><td style="color:#00ff9f">$140-180</td></tr>
+        <tr><td>2</td><td><strong>GLXY</strong></td><td>Crypto + AI DC</td><td><span class="tag tag-driver">10× Driver</span></td><td><strong>18%</strong></td><td>$25.54</td><td>$9.94B</td><td style="color:#00ff9f">$55-70</td></tr>
+        <tr><td>3</td><td><strong>SOUN</strong></td><td>Agentic AI</td><td><span class="tag tag-driver">10× Driver</span></td><td><strong>15%</strong></td><td>$8.46</td><td>$3.53B</td><td style="color:#00ff9f">$15-20</td></tr>
+        <tr><td>4</td><td><strong>IONQ</strong></td><td>Quantum</td><td><span class="tag tag-driver">10× Driver</span></td><td><strong>13%</strong></td><td>~$48</td><td>$13.89B</td><td style="color:#00ff9f">$85-120</td></tr>
+        <tr><td>5</td><td><strong>INOD</strong></td><td>AI Data Eng.</td><td><span class="tag tag-driver">10× Driver</span></td><td><strong>12%</strong></td><td>~$39</td><td>$1.3B</td><td style="color:#00ff9f">$90-130</td></tr>
+        <tr style="background:rgba(116,185,255,0.05)"><td>6</td><td style="color:#74b9ff"><strong>NBIS</strong></td><td>AI Neocloud</td><td><span class="tag tag-support">Supporter</span></td><td><strong>12%</strong></td><td>$159.32</td><td>$40.1B</td><td style="color:#74b9ff">$280-340</td></tr>
+        <tr style="background:rgba(116,185,255,0.05)"><td>7</td><td style="color:#74b9ff"><strong>IREN</strong></td><td>BTC+AI HPC</td><td><span class="tag tag-support">Supporter</span></td><td><strong>10%</strong></td><td>$44.94</td><td>$15B</td><td style="color:#74b9ff">$95-130</td></tr>
+      </table>
+    </div>
+
+    <h3>Capital Deployment Example ($10,000 Portfolio)</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Ticker</th><th>Weight</th><th>Capital</th><th>Price</th><th>Est. Shares</th><th>T1 (40%)</th><th>T2 (35%)</th><th>T3 (25%)</th></tr>
+        <tr><td><strong>OKLO</strong></td><td>20%</td><td>$2,000</td><td>$64.55</td><td>~31</td><td>$800</td><td>$700</td><td>$500</td></tr>
+        <tr><td><strong>GLXY</strong></td><td>18%</td><td>$1,800</td><td>$25.54</td><td>~70</td><td>$720</td><td>$630</td><td>$450</td></tr>
+        <tr><td><strong>SOUN</strong></td><td>15%</td><td>$1,500</td><td>$8.46</td><td>~177</td><td>$600</td><td>$525</td><td>$375</td></tr>
+        <tr><td><strong>IONQ</strong></td><td>13%</td><td>$1,300</td><td>$48</td><td>~27</td><td>$520</td><td>$455</td><td>$325</td></tr>
+        <tr><td><strong>INOD</strong></td><td>12%</td><td>$1,200</td><td>$39</td><td>~31</td><td>$480</td><td>$420</td><td>$300</td></tr>
+        <tr><td><strong>NBIS</strong></td><td>12%</td><td>$1,200</td><td>$159.32</td><td>~7.5</td><td>$480</td><td>$420</td><td>$300</td></tr>
+        <tr><td><strong>IREN</strong></td><td>10%</td><td>$1,000</td><td>$44.94</td><td>~22</td><td>$400</td><td>$350</td><td>$250</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== OKLO ===== -->
+  <div class="section" id="oklo">
+    <div class="stock-banner">
+      <div class="stock-ticker">OKLO</div>
+      <div class="stock-name-block">
+        <div class="name">Oklo Inc.</div>
+        <div class="sector"><span class="tag tag-driver">10× DRIVER</span> Nuclear SMR (pre-revenue) · NYSE</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">$64.55</div>
+        <div class="w">Weight: <strong>20%</strong> · Highest Conviction</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">OKLO พัฒนา <strong>fast-spectrum microreactor "Aurora"</strong> 15-75 MWe ใช้โมเดล "power-as-a-service" — เป็นเจ้าของ reactor เอง ขายเฉพาะไฟฟ้าให้ hyperscaler, defense customer และ industrial</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt"><strong>Pre-revenue</strong> — 14 GW customer pipeline รวม Switch 12 GW deal + Sam Altman backing + $2.5B cash position หลัง Jan raise + Atomic Alchemy radiochemistry NRC license</div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Structural moat: NRC combined license pathway + fuel recycling capability + <strong>first-mover "powerhouse ownership" model</strong> + $10T nuclear renaissance TAM (BofA) — แต่ execution risk สูงมาก</div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--red)">สูงมาก (Very High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div>HIGH</div><div class="a5">VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> First-of-a-kind nuclear execution — ยังไม่มี Aurora ที่รันจริง หาก INL commissioning delay ไปปี 2028+ หรือ costs balloon เกิน $10,000/kW จะเกิด funding crisis ก่อนปี 2027</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">$64.55</div><div class="sub">52W: $20-194</div></div>
+      <div class="stat-box"><div class="label">Market Cap</div><div class="value">$10.87B</div><div class="sub">Pre-revenue</div></div>
+      <div class="stat-box"><div class="label">Short Interest</div><div class="value amber">16.9%</div><div class="sub">+67% YoY · squeeze fuel</div></div>
+      <div class="stat-box"><div class="label">1Y Return</div><div class="value green">+160%</div><div class="sub">Down 67% from ATH</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: $64.55)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$55-65</div><div class="desc">Current zone · ซื้อ 40% ทันที</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$41-48</div><div class="desc">Falling wedge support + aggressive add</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $85-95</div><div class="desc">Break 200-day SMA · LVN air gap above</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $35</div><div class="desc">NRC license reject / INL delay &gt;12mo</div><span class="zone-return down">-46%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$140</div><div class="desc">ขาย 30% ที่ base case zone</div><span class="zone-return up">+117%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$180</div><div class="desc">Base case upper bound</div><span class="zone-return up">+179%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$350-500</div><div class="desc">Aurora INL 2027 + 5 GW conversion</div><span class="zone-return up">+442 to +675%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">JUL 4, 2026</div><div class="cal-desc"><strong>Target Reactor Criticality</strong> — INL Aurora first criticality milestone</div><div class="cal-impact" style="color:var(--red)">● CRITICAL</div></div>
+    <div class="cal-item"><div class="cal-date">Q2-Q3 2026</div><div class="cal-desc">Switch 12 GW + Meta Ohio commercial pipeline conversion progress</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2026</div><div class="cal-desc">NRC Combined Operating License (COL) filing progression</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">White House space nuclear executive order tailwind</div><div class="cal-impact" style="color:var(--accent4)">● MED</div></div>
+    <div class="cal-item"><div class="cal-date">2027-2028</div><div class="cal-desc">Aurora first commercial operation · DoD potential contract</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$350-500</div><div class="target-pct" style="color:#00ff9f">+442% to +675% · 5.4-7.8×</div>
+        <ul><li>Aurora INL grid connection 2027</li><li>5 GW customer conversion</li><li>SMR sector re-rates sharply</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=45%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$140-180</div><div class="target-pct" style="color:var(--accent4)">+117% to +179% · 2.2-2.8×</div>
+        <ul><li>Criticality ตามแผน Jul 2026</li><li>2 GW commercial contracts</li><li>Partial de-risking + re-rating</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=30%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$18-28</div><div class="target-pct" style="color:var(--red)">-57% to -72%</div>
+        <ul><li>NRC delay &gt;12 months</li><li>Pre-revenue stretch to 2028+</li><li>Forced dilution &gt;$1B</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GLXY ===== -->
+  <div class="section" id="glxy">
+    <div class="stock-banner">
+      <div class="stock-ticker">GLXY</div>
+      <div class="stock-name-block">
+        <div class="name">Galaxy Digital Inc.</div>
+        <div class="sector"><span class="tag tag-driver">10× DRIVER</span> Crypto + AI DC Dual Theme · NASDAQ</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">$25.54</div>
+        <div class="w">Weight: <strong>18%</strong> · Highest Optionality</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">GLXY เป็น <strong>institutional digital asset platform</strong> (trading, custody, tokenization, M&amp;A advisory) + <strong>Helios $15B data center</strong> ใน West Texas สำหรับ AI workloads — ดำเนินการโดย Mike Novogratz</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt">Digital Assets segment (trading + lending + staking) + Data Centers segment (Helios) + Treasury (bitcoin mining) — <strong>dual-bet ที่หายากใน public markets</strong></div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Moat: licensing + institutional counterparty network + Texas power land bank + GalaxyOne retail expansion + <strong>analyst consensus target $42.77 (+142% upside)</strong></div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--red)">สูงมาก (Very High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div>HIGH</div><div class="a5">VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> Bitcoin cycle break — beta 3.29 ต่อ BTC หมายความว่าถ้า BTC ตกไป $40K แม้ Helios business จะดีแค่ไหนก็ตาม equity holder จะโดน crush ก่อน data center revenue จะ materialize</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">$25.54</div><div class="sub">52W: $10.75-45.92</div></div>
+      <div class="stat-box"><div class="label">Market Cap</div><div class="value">$9.94B</div><div class="sub">Mid-cap sweet spot</div></div>
+      <div class="stat-box"><div class="label">Analyst Target</div><div class="value green">$42.77</div><div class="sub">+142% upside (Strong Buy)</div></div>
+      <div class="stat-box"><div class="label">BTC Beta</div><div class="value red">3.29</div><div class="sub">Very high crypto leverage</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: $25.54)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$22-28</div><div class="desc">Current zone · ซื้อ 40%</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$12-20</div><div class="desc">BTC drawdown · max accumulation</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $45-55</div><div class="desc">52W high retest · analyst cluster</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $10</div><div class="desc">Helios customer default + crypto winter</div><span class="zone-return down">-61%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$55</div><div class="desc">ขาย 30% ที่ 52W high zone</div><span class="zone-return up">+115%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$70</div><div class="desc">Base case upper + institutional flows</div><span class="zone-return up">+174%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$120-160</div><div class="desc">BTC $200K + Helios 1 GW + M&amp;A premium</div><span class="zone-return up">+370 to +527%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">APR 28, 2026</div><div class="cal-desc"><strong>Q1 2026 Earnings</strong> — Helios progress + GalaxyOne metrics</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">Q2 2026</div><div class="cal-desc">Helios anchor customer announcement (AI workload signing)</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">Bitcoin halving-year tailwind · BTC price trajectory</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">H2 2026</div><div class="cal-desc">Helios Phase 1 operational (~500 MW capacity online)</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2027-2028</div><div class="cal-desc">Full 2.5+ GW Helios buildout · potential AI cloud spinout</div><div class="cal-impact" style="color:var(--accent4)">● MED</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=30%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$120-160</div><div class="target-pct" style="color:#00ff9f">+370% to +527% · 4.7-6.3×</div>
+        <ul><li>BTC $200K+ sustained</li><li>Helios hits 1 GW contracted</li><li>Tokenization scale + M&amp;A premium</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=45%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$55-70</div><div class="target-pct" style="color:var(--accent4)">+115% to +174% · 2.2-2.7×</div>
+        <ul><li>BTC sideways ~$80-120K</li><li>Helios Phase 1 delivers</li><li>Multiple re-rates with institutional flows</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$10-14</div><div class="target-pct" style="color:var(--red)">-45% to -61%</div>
+        <ul><li>Crypto winter + BTC &lt;$40K</li><li>Data center oversupply</li><li>Helios customer default / regulatory hammer</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SOUN ===== -->
+  <div class="section" id="soun">
+    <div class="stock-banner">
+      <div class="stock-ticker">SOUN</div>
+      <div class="stock-name-block">
+        <div class="name">SoundHound AI, Inc.</div>
+        <div class="sector"><span class="tag tag-driver">10× DRIVER</span> Agentic Voice AI · NASDAQ</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">$8.46</div>
+        <div class="w">Weight: <strong>15%</strong> · Smallest Cap</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">SOUN ผลิต <strong>full agentic AI platform</strong> ครอบคลุม voice-first + on-device edge AI — Houndify + Chat AI + Amelia 7 + Smart Ordering + Dynamic Drive-Thru + Voice Commerce</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt">Enterprise deployments: Quálitas (100k insurance calls/mo) + Peet's Coffee BaristAI + Experis ManpowerGroup exclusive partner + <strong>LivePerson acquisition = $500M revenue opportunity</strong></div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Moat: voice AI patents + proprietary LLM stack (Amelia 7) + on-device capability ที่ hyperscaler ทำยาก + <strong>32% short interest = squeeze fuel</strong> + FY2026 guide $225-260M (+33-54%)</div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--red)">สูงมาก (Very High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div>HIGH</div><div class="a5">VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> Customer concentration + valuation compression — หากลูกค้ารายเดียว (&gt;30% revenue) churn หรือ 40x P/S multiple compress เหลือ 10x จากการ rotation ออกจาก agentic AI narrative จะส่งผลรุนแรงทันที</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">$8.46</div><div class="sub">52W: $5.83-22.17</div></div>
+      <div class="stat-box"><div class="label">Market Cap</div><div class="value">$3.53B</div><div class="sub">Smallest in portfolio</div></div>
+      <div class="stat-box"><div class="label">Short Interest</div><div class="value red">~32%</div><div class="sub">Squeeze setup</div></div>
+      <div class="stat-box"><div class="label">FY26 Guide</div><div class="value amber">$225-260M</div><div class="sub">+33-54% growth</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: $8.46)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$6.80-8.00</div><div class="desc">Current zone · ซื้อ 40%</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$4.50-6.20</div><div class="desc">200-day SMA · capitulation add</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $10-13</div><div class="desc">Break LVN · squeeze trigger</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $4</div><div class="desc">LivePerson deal collapse + churn</div><span class="zone-return down">-53%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$15</div><div class="desc">ขาย 30% ที่ base case lower</div><span class="zone-return up">+77%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$20</div><div class="desc">Base case upper · $500M rev year</div><span class="zone-return up">+136%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$35-50</div><div class="desc">LivePerson synergy + profitability 2027</div><span class="zone-return up">+314 to +491%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">MAY 7, 2026</div><div class="cal-desc"><strong>Q1 2026 Earnings</strong> — revenue beat + LivePerson update</div><div class="cal-impact" style="color:var(--red)">● CRITICAL</div></div>
+    <div class="cal-item"><div class="cal-date">Q2 2026</div><div class="cal-desc">LivePerson acquisition close · synergy validation</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">NVIDIA GTC 2026 Agentic+ launch · auto OEM expansion</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">Short squeeze setup · 32% short float tension</div><div class="cal-impact" style="color:var(--accent4)">● MED</div></div>
+    <div class="cal-item"><div class="cal-date">2027</div><div class="cal-desc">Path to EBITDA positive · potential strategic acquisition (AAPL/AMZN)</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$35-50</div><div class="target-pct" style="color:#00ff9f">+314% to +491% · 4.1-5.9×</div>
+        <ul><li>LivePerson synergies deliver</li><li>Auto OEM wins + profitability 2027</li><li>Strategic acquisition premium</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=45%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$15-20</div><div class="target-pct" style="color:var(--accent4)">+77% to +136% · 1.8-2.4×</div>
+        <ul><li>Revenue reaches $500M+ by 2027</li><li>Multiple stabilize at 15x sales</li><li>Agentic AI theme intact</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=30%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$3-4.50</div><div class="target-pct" style="color:var(--red)">-47% to -64%</div>
+        <ul><li>Customer concentration unwind</li><li>40x P/S compress sharply</li><li>AI sentiment rotation out</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IONQ ===== -->
+  <div class="section" id="ionq">
+    <div class="stock-banner">
+      <div class="stock-ticker">IONQ</div>
+      <div class="stock-name-block">
+        <div class="name">IonQ, Inc.</div>
+        <div class="sector"><span class="tag tag-driver">10× DRIVER</span> Quantum Platform · NYSE</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">$48</div>
+        <div class="w">Weight: <strong>13%</strong> · New Theme</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">IONQ เป็น <strong>trapped-ion quantum computing leader</strong> — ขาย quantum compute ผ่าน AWS Braket, Azure Quantum, Google Cloud + enterprise direct + subsidiary ID Quantique (quantum-safe networking)</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt">FY25 revenue <strong>$130M (+201.85% YoY)</strong> — Q4 $61.9M (+54% beat) — RPO $370M (5x YoY) — 60% commercial, 30% international + DARPA HARQ program contract</div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Moat: trapped-ion architecture (superior coherence time vs superconducting) + <strong>$3.3B cash = 6+ years runway</strong> + Cambridge/UMD/DARPA lock-ins + SkyWater acquisition pending</div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--red)">สูงมาก (Very High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div>HIGH</div><div class="a5">VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> Commercial timing gap — quantum ใช้จริงที่ scale อาจต้องรอถึง 2028-2030 แต่ IONQ burn rate ~$500M/ปี หาก commercial inflection delay ไปปี 2029 แม้ cash runway พอ แต่ dilution + multiple compression จะ crush equity holder</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">~$48</div><div class="sub">52W: $20-84.64</div></div>
+      <div class="stat-box"><div class="label">Cash</div><div class="value green">$3.3B</div><div class="sub">6+ year runway</div></div>
+      <div class="stat-box"><div class="label">FY25 Revenue</div><div class="value green">$130M</div><div class="sub">+201.85% YoY</div></div>
+      <div class="stat-box"><div class="label">Avg Target</div><div class="value amber">$66.69</div><div class="sub">+38.94% upside</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: ~$48)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$38-48</div><div class="desc">200-day SMA retest · wait pullback</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$22-34</div><div class="desc">Q1 2026 low · capitulation add</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $72-85</div><div class="desc">Break LVN gap toward ATH $84.64</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $18</div><div class="desc">DARPA cancel + roadmap slip</div><span class="zone-return down">-63%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$85</div><div class="desc">ขาย 30% ที่ base case lower</div><span class="zone-return up">+77%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$120</div><div class="desc">$1B RPO + 30x forward sales</div><span class="zone-return up">+150%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$250-320</div><div class="desc">Commercial inflection 2027 + M&amp;A</div><span class="zone-return up">+420 to +566%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">MAY 6, 2026</div><div class="cal-desc"><strong>Q1 2026 Earnings</strong> — RPO acceleration confirmation + SkyWater update</div><div class="cal-impact" style="color:var(--red)">● CRITICAL</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">DARPA HARQ execution milestones · Cambridge Innovation Centre</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2026</div><div class="cal-desc">SkyWater Technology acquisition close · vertical integration</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2026-2027</div><div class="cal-desc">Logical qubit roadmap milestone (Tempo system progression)</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2027-2028</div><div class="cal-desc">Commercial quantum advantage demo · Big Tech acquisition candidate</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=20%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$250-320</div><div class="target-pct" style="color:#00ff9f">+420% to +566% · 5.2-6.7×</div>
+        <ul><li>Commercial inflection 2027</li><li>NVIDIA hybrid scale</li><li>Big Tech acquisition interest · $1B+ revenue</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=45%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$85-120</div><div class="target-pct" style="color:var(--accent4)">+77% to +150% · 1.8-2.5×</div>
+        <ul><li>Revenue $400-500M by 2027</li><li>RPO &gt; $1B</li><li>Multiple stabilize at 30x forward sales</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=35%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$15-22</div><div class="target-pct" style="color:var(--red)">-54% to -69%</div>
+        <ul><li>Commercial adoption delay 2029+</li><li>Dilution cycle</li><li>Superconducting rivals (IBM/GOOG) pull ahead</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INOD ===== -->
+  <div class="section" id="inod">
+    <div class="stock-banner">
+      <div class="stock-ticker">INOD</div>
+      <div class="stock-name-block">
+        <div class="name">Innodata Inc.</div>
+        <div class="sector"><span class="tag tag-driver">10× DRIVER</span> AI Data Engineering · NASDAQ</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">~$39</div>
+        <div class="w">Weight: <strong>12%</strong> · Only Profitable</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">INOD เป็น <strong>global data engineering company</strong> — 3 segments: Digital Data Solutions (AI training/post-training data, model evaluation, alignment, safety), Synodex (insurance/healthcare), Agility</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt">2025 revenue <strong>$251.66M (+47.64% YoY)</strong> + operating margin 15.1% + ROE 37.8% + <strong>Missile Defense Agency SHIELD prime contract</strong> — ตัวเดียวในพอร์ตที่ profitable</div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Moat: 10,020 employee delivery network + domain expertise + deep Big Tech customer integration + Federal/Sovereign AI diversification + <strong>smallest cap $1.3B = 10× feasibility สูงสุด</strong></div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--accent4)">สูง (High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div class="a4">HIGH</div><div>VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> Big Tech in-housing — หาก hyperscaler ใหญ่ตัดสินใจสร้าง data engineering capability เอง (synthetic data + self-training loops) demand สำหรับ INOD จะลดเร็ว + customer concentration risk (top 5 client &gt;50% revenue)</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">~$39</div><div class="sub">52W: $30-94</div></div>
+      <div class="stat-box"><div class="label">Market Cap</div><div class="value green">$1.3B</div><div class="sub">Smallest · highest 10× feasibility</div></div>
+      <div class="stat-box"><div class="label">ROE</div><div class="value green">37.8%</div><div class="sub">Profitable · unique</div></div>
+      <div class="stat-box"><div class="label">Avg Target</div><div class="value amber">$90-100</div><div class="sub">+125-158% upside</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: ~$39)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$34-40</div><div class="desc">Current zone · ซื้อ 40%</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$28-32</div><div class="desc">200-day SMA · historical support</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $62-75</div><div class="desc">Path to Oct 2025 ATH $82.98</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $22</div><div class="desc">Key customer churn + revenue miss</div><span class="zone-return down">-44%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$90</div><div class="desc">ขาย 30% ที่ analyst target cluster</div><span class="zone-return up">+131%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$130</div><div class="desc">Base case upper + Federal expansion</div><span class="zone-return up">+233%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$220-290</div><div class="desc">Revenue 40%+ CAGR + acquisition</div><span class="zone-return up">+464 to +644%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">MAY 2026</div><div class="cal-desc"><strong>Q1 2026 Earnings</strong> — revenue momentum + SHIELD contract update</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">JUN 4, 2026</div><div class="cal-desc">Annual shareholder meeting · strategic direction</div><div class="cal-impact" style="color:var(--accent4)">● MED</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">Missile Defense Agency SHIELD program expansions</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">ONGOING</div><div class="cal-desc">Big Tech client expansion + Sovereign AI deals</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2027</div><div class="cal-desc">Customer diversification milestone · M&amp;A target candidate</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=30%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$220-290</div><div class="target-pct" style="color:#00ff9f">+464% to +644% · 5.6-7.4×</div>
+        <ul><li>Revenue sustained 40%+ CAGR</li><li>Multiple re-rates to 15x forward sales</li><li>Big Tech acquisition interest</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=45%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$90-130</div><div class="target-pct" style="color:var(--accent4)">+131% to +233% · 2.3-3.3×</div>
+        <ul><li>Delivers 2026 guidance 35%+</li><li>Revenue $450M by 2027</li><li>Analyst target $90 cluster validated</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$18-24</div><div class="target-pct" style="color:var(--red)">-38% to -54%</div>
+        <ul><li>Big Tech in-housing accelerates</li><li>Top customer reduces spend</li><li>Margin compression from pricing pressure</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NBIS ===== -->
+  <div class="section" id="nbis">
+    <div class="stock-banner">
+      <div class="stock-ticker">NBIS</div>
+      <div class="stock-name-block">
+        <div class="name">Nebius Group N.V.</div>
+        <div class="sector"><span class="tag tag-support">SUPPORTER</span> AI Neocloud Infrastructure · NASDAQ</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">$159.32</div>
+        <div class="w">Weight: <strong>12%</strong> · Contract-Backed</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">NBIS เป็น <strong>full-stack AI Infrastructure-as-a-Service</strong> — สร้าง GPU cluster ขนาด hyperscale ด้วย liquid cooling + data center ใน Europe + North America + subsidiary Toloka (data), TripleTen (edtech), Avride (AV)</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt"><strong>Total contract stack ~$46B</strong>: Meta $27B (5-year) + Microsoft $19.4B + Nvidia $2B strategic investment — Q4 2025 revenue $227.7M (+500% YoY) ARR target $7-9B by end-2026</div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Moat: Yandex legacy liquid-cooling tech + <strong>Nvidia preferred GPU allocation</strong> (strategic $2B stake) + sold-out capacity through 2026 + 800-1,000 MW connected power target</div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--red)">สูงมาก (Very High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div>HIGH</div><div class="a5">VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> Dilution death spiral — capex $16-20B/ปี แต่ operating cash burn ยังสูง หากตลาด debt/equity ปิด หรือ Meta/MSFT renegotiate pricing equity holder จะโดน crush จากทั้ง dilution + multiple compression พร้อมกัน</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">$159.32</div><div class="sub">52W: $20.25-168.71</div></div>
+      <div class="stat-box"><div class="label">Market Cap</div><div class="value">$40.1B</div><div class="sub">Biggest supporter</div></div>
+      <div class="stat-box"><div class="label">RSI (14)</div><div class="value red">~83</div><div class="sub">Overbought · wait pullback</div></div>
+      <div class="stat-box"><div class="label">Goldman Target</div><div class="value green">$205</div><div class="sub">Post-Meta deal raised</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: $159.32 — WAIT PULLBACK)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$120-135</div><div class="desc">100-day SMA zone · wait &amp; accumulate</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$85-115</div><div class="desc">200-day SMA zone · aggressive add</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $180-210</div><div class="desc">Break ATH · Goldman target zone</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $75</div><div class="desc">Meta/MSFT contract delay or renegotiation</div><span class="zone-return down">-53%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$280</div><div class="desc">ขาย 30% ที่ base case lower</div><span class="zone-return up">+76%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$340</div><div class="desc">Base case upper + ARR scale</div><span class="zone-return up">+113%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$500-650</div><div class="desc">ARR $20B+ 2028 + hyperscaler M&amp;A</div><span class="zone-return up">+214 to +308%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">MAY 19, 2026</div><div class="cal-desc"><strong>Q1 2026 Earnings</strong> (estimated) — EPS -$0.75 est, Revenue $360M est (+553% YoY)</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">Q2 2026</div><div class="cal-desc">Meta contract revenue ramp start · Finland 310MW DC execution</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2026</div><div class="cal-desc">AI21 Labs acquisition close · ARR $7-9B by end-2026</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2027</div><div class="cal-desc">Meta $12B compute starts early 2027 · 800-1,000 MW milestone</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">2027-2028</div><div class="cal-desc">ARR $20B+ path · potential M&amp;A target MSFT/GOOG/AMZN</div><div class="cal-impact" style="color:var(--accent4)">● MED</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=20%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$500-650</div><div class="target-pct" style="color:#00ff9f">+214% to +308% · 3.1-4.1×</div>
+        <ul><li>ARR $7-9B end-2026 scales to $20B+ 2028</li><li>Hyperscaler acquisition premium</li><li>Multiple stays at 25x forward sales</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=55%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$280-340</div><div class="target-pct" style="color:var(--accent4)">+76% to +113% · 1.8-2.1×</div>
+        <ul><li>Contract execution on track</li><li>Multiple re-rates to 15x forward P/S</li><li>2028 ARR $15B validated</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$60-80</div><div class="target-pct" style="color:var(--red)">-50% to -62%</div>
+        <ul><li>Capex overrun · severe dilution</li><li>AI demand tapers</li><li>Contract renegotiation</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IREN ===== -->
+  <div class="section" id="iren">
+    <div class="stock-banner">
+      <div class="stock-ticker">IREN</div>
+      <div class="stock-name-block">
+        <div class="name">IREN Limited</div>
+        <div class="sector"><span class="tag tag-support">SUPPORTER</span> BTC + AI HPC Dual Hedge · NASDAQ</div>
+      </div>
+      <div class="stock-price">
+        <div class="p" style="color:#00ff9f">$44.94</div>
+        <div class="w">Weight: <strong>10%</strong> · Crypto Hedge</div>
+      </div>
+    </div>
+
+    <h3>💼 Core Business &amp; Narrative</h3>
+    <div class="card card-hot">
+      <div class="narrative-box">
+        <div class="narrative-line n1"><div class="label">ประโยคที่ 1 — ทำอะไร</div><div class="txt">IREN เป็น <strong>vertically-integrated AI cloud operator</strong> — เจ้าของครบ land + grid power + data center + GPU ใน Canada/Texas ใช้พลังงานหมุนเวียน 100% + Bitcoin mining ~50 EH/s เป็น cash engine</div></div>
+        <div class="narrative-line n2"><div class="label">ประโยคที่ 2 — หากินอย่างไร</div><div class="txt"><strong>Microsoft $9.7B 5-year deal</strong> for 200 MW GPU compute starting 2026 + Together AI + Fluidstack + Fireworks AI — targets <strong>$3.4B ARR by end-2026</strong> with $3.6B GPU financing at sub-6% rate</div></div>
+        <div class="narrative-line n3"><div class="label">ประโยคที่ 3 — ทำไมชนะ</div><div class="txt">Moat: cheap renewable power + <strong>4.5 GW pipeline by 2028</strong> รวม Sweetwater West Texas + speed-to-market ที่เร็วกว่า traditional operator (hyperscaler สร้างเองใช้ 3-5 ปี)</div></div>
+      </div>
+    </div>
+
+    <h3>⚠️ Risk Rating: <span style="color:var(--red)">สูงมาก (Very High)</span></h3>
+    <div class="risk-meter">
+      <div>LOW</div><div>MED-LOW</div><div>MEDIUM</div><div>HIGH</div><div class="a5">VERY HIGH</div>
+    </div>
+    <div class="card card-warn" style="margin-top:8px">
+      <p style="margin:0;font-size:13px"><strong>⚠️ Killer Risk:</strong> Convertible note dilution — หาก AI revenue ramp ช้ากว่าแผน + BTC crash พร้อมกัน บริษัทจะต้อง forced equity raise ในช่วง weakness ส่งผลให้ dilution รุนแรง + multiple compression พร้อมกัน</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="label">Current Price</div><div class="value green">$44.94</div><div class="sub">52W: $29-77</div></div>
+      <div class="stat-box"><div class="label">MSFT Deal</div><div class="value amber">$9.7B</div><div class="sub">5Y · 20% prepaid</div></div>
+      <div class="stat-box"><div class="label">ARR Target</div><div class="value green">$3.4B</div><div class="sub">End of 2026</div></div>
+      <div class="stat-box"><div class="label">Analyst Target</div><div class="value amber">$70 median</div><div class="sub">HC Wainwright $80</div></div>
+    </div>
+
+    <h3>📉📈 Entry Zones (Current: $44.94)</h3>
+    <div class="zone-grid">
+      <div class="zone-box zdown"><h5>▼ Entry 1 (T1)</h5><div class="price">$40-48</div><div class="desc">Current zone · ซื้อ 40%</div></div>
+      <div class="zone-box zdown"><h5>▼ Entry 2 (T2/T3)</h5><div class="price">$30-35</div><div class="desc">BTC drawdown · dual narrative protection</div></div>
+      <div class="zone-box zup"><h5>▲ Breakout</h5><div class="price">&gt; $55-70</div><div class="desc">Break 50-day SMA → median target $70</div></div>
+      <div class="zone-box zstop"><h5>✕ Stop Loss</h5><div class="price">&lt; $22</div><div class="desc">MSFT renegotiation + BTC &lt;$40K</div><span class="zone-return down">-51%</span></div>
+    </div>
+
+    <h3>🎯 Take Profit Targets</h3>
+    <div class="zone-grid zone-grid-3">
+      <div class="zone-box ztp"><h5>TP1 — Conservative</h5><div class="price">$95</div><div class="desc">ขาย 30% ที่ base case lower</div><span class="zone-return up">+111%</span></div>
+      <div class="zone-box ztp"><h5>TP2 — Base</h5><div class="price">$130</div><div class="desc">Base case upper · ARR $3.5B</div><span class="zone-return up">+189%</span></div>
+      <div class="zone-box ztp"><h5>TP3 — Bull</h5><div class="price">$200-260</div><div class="desc">ARR $5B+ 2027 + BTC $150K combo</div><span class="zone-return up">+345 to +479%</span></div>
+    </div>
+
+    <h3>📅 Key Catalyst Calendar</h3>
+    <div class="cal-item"><div class="cal-date">LATE APR 2026</div><div class="cal-desc">IREN <strong>Monthly Investor Update</strong> — hashrate + ARR progress</div><div class="cal-impact" style="color:var(--accent4)">● MED</div></div>
+    <div class="cal-item"><div class="cal-date">MAY 13, 2026</div><div class="cal-desc"><strong>Q3 FY26 Earnings</strong> — Horizon 1 deployment progress</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">MAY-JUN 2026</div><div class="cal-desc"><strong>Horizon 1 GPU Deployment</strong> — NVIDIA GB300 ส่งมอบ Childress · Sweetwater 1 energization</div><div class="cal-impact" style="color:var(--red)">● CRITICAL</div></div>
+    <div class="cal-item"><div class="cal-date">Q2-Q3 2026</div><div class="cal-desc">Additional hyperscaler contracts (Amazon/Google rumored)</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+    <div class="cal-item"><div class="cal-date">END 2026</div><div class="cal-desc">$3.4B ARR validation — 140k GPUs target · potential AI Cloud spinout</div><div class="cal-impact" style="color:var(--red)">● HIGH</div></div>
+
+    <h3>🔮 Scenario Projections (36M)</h3>
+    <div class="scenarios">
+      <div class="scenario-card bull">
+        <div class="scenario-head"><div class="scenario-title">🚀 Bull</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$200-260</div><div class="target-pct" style="color:#00ff9f">+345% to +479% · 4.5-5.8×</div>
+        <ul><li>ARR $5B+ by 2027</li><li>BTC $150K+ combo</li><li>Re-rated as pure AI cloud pure-play</li></ul>
+      </div>
+      <div class="scenario-card base">
+        <div class="scenario-head"><div class="scenario-title">⚖️ Base</div><div class="prob-badge">P=50%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$95-130</div><div class="target-pct" style="color:var(--accent4)">+111% to +189% · 2.1-2.9×</div>
+        <ul><li>Delivers MSFT contract on time</li><li>ARR $3.5B validated</li><li>Sector multiple compression offset by growth</li></ul>
+      </div>
+      <div class="scenario-card bear">
+        <div class="scenario-head"><div class="scenario-title">📉 Bear</div><div class="prob-badge">P=25%</div></div>
+        <div class="target-label">Target</div><div class="target-price">$18-24</div><div class="target-pct" style="color:var(--red)">-47% to -60%</div>
+        <ul><li>Convertible notes force dilution</li><li>Slow AI revenue ramp</li><li>BTC crash in parallel</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>⚠️ DISCLAIMER:</strong> เอกสารนี้เป็นข้อมูลเพื่อการศึกษาเท่านั้น ไม่ถือเป็นคำแนะนำการลงทุนจากผู้ได้รับอนุญาตจาก ก.ล.ต. การลงทุนในหุ้น US Aggressive Growth / 10x Conviction มีความเสี่ยงสูงมาก สามารถ drawdown -50% ถึง -60% ภายในไม่กี่เดือน ผลตอบแทนในอดีตไม่รับประกันอนาคต หุ้นทั้ง 7 ตัวในพอร์ตนี้ (OKLO, GLXY, SOUN, IONQ, INOD, NBIS, IREN) มี dilution risk ต่อเนื่อง + volatility สูง + binary event risk เป้าหมาย base case +230% (3.3x) ใน 36 เดือน upside 10x มีโอกาสเพียง ~10-15% ต้องแลกกับ risk เฉพาะบุคคล ควรปรึกษาที่ปรึกษาการเงินที่ได้รับใบอนุญาต · ข้อมูลทั้งหมดอิงจาก market data ณ 22 เมษายน 2026 ซึ่งอาจเปลี่ยนแปลงอย่างรวดเร็ว
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
